@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Bónus de Vendedores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-slate-800">Tabela de Repasse (Média)</h1>
+            <p class="text-slate-600">Cálculo de Bónus por Prémio Líquido</p>
+        </header>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Calculadora -->
+            <div class="card p-6 border-t-4 border-blue-500">
+                <h2 class="text-xl font-semibold mb-4 text-slate-700">Simulador de Bónus</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Prémio Líquido (R$)</label>
+                        <input type="number" id="premioInput" step="0.01" placeholder="Ex: 1000,50" 
+                               class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-lg">
+                    </div>
+                    
+                    <div id="resultado" class="mt-6 p-4 rounded-lg bg-blue-50 border border-blue-100 hidden">
+                        <p class="text-sm text-blue-600 font-medium uppercase tracking-wider">Bónus Calculado</p>
+                        <p id="valorBonus" class="text-4xl font-black text-blue-800">R$ 0,00</p>
+                        <p id="faixaInfo" class="text-xs text-blue-500 mt-2 italic"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Referência -->
+            <div class="card overflow-hidden border-t-4 border-emerald-500">
+                <div class="p-4 bg-slate-50 border-b">
+                    <h2 class="text-lg font-semibold text-slate-700">Tabela de Referência</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="p-3 text-sm font-semibold text-slate-600 border-b">Faixa (Prémio Líquido)</th>
+                                <th class="p-3 text-sm font-semibold text-slate-600 border-b">Bónus</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-slate-700">
+                            <tr class="hover:bg-slate-50 border-b">
+                                <td class="p-3">R$ 600,00 - R$ 1.000,99</td>
+                                <td class="p-3 font-medium text-emerald-600">R$ 30,00</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 border-b">
+                                <td class="p-3">R$ 1.001,00 - R$ 1.500,99</td>
+                                <td class="p-3 font-medium text-emerald-600">R$ 50,00</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 border-b">
+                                <td class="p-3">R$ 1.501,00 - R$ 2.500,99</td>
+                                <td class="p-3 font-medium text-emerald-600">R$ 60,00</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 border-b">
+                                <td class="p-3">R$ 2.501,00 - R$ 3.000,99</td>
+                                <td class="p-3 font-medium text-emerald-600">R$ 80,00</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 border-b">
+                                <td class="p-3">R$ 3.001,00 - R$ 3.500,99</td>
+                                <td class="p-3 font-medium text-emerald-600">R$ 90,00</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 border-b">
+                                <td class="p-3">Acima de R$ 3.501,00</td>
+                                <td class="p-3 font-medium text-emerald-600">R$ 100,00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-slate-400 text-sm">
+            <p>Valores baseados na tabela de repasse de média de vendedores.</p>
+        </footer>
+    </div>
+
+    <script>
+        const premioInput = document.getElementById('premioInput');
+        const resultadoDiv = document.getElementById('resultado');
+        const valorBonusDisplay = document.getElementById('valorBonus');
+        const faixaInfo = document.getElementById('faixaInfo');
+
+        function calcularBonus(valor) {
+            // Lógica rigorosa para centavos
+            if (valor < 600) return { bonus: 0, faixa: "Abaixo do mínimo (R$ 600,00)" };
+            if (valor < 1001) return { bonus: 30, faixa: "Faixa 1: R$ 600,00 a R$ 1.000,99" };
+            if (valor < 1501) return { bonus: 50, faixa: "Faixa 2: R$ 1.001,00 a R$ 1.500,99" };
+            if (valor < 2501) return { bonus: 60, faixa: "Faixa 3: R$ 1.501,00 a R$ 2.500,99" };
+            if (valor < 3001) return { bonus: 80, faixa: "Faixa 4: R$ 2.501,00 a R$ 3.000,99" };
+            if (valor < 3501) return { bonus: 90, faixa: "Faixa 5: R$ 3.001,00 a R$ 3.500,99" };
+            return { bonus: 100, faixa: "Faixa 6: Acima de R$ 3.501,00" };
+        }
+
+        premioInput.addEventListener('input', (e) => {
+            const valor = parseFloat(e.target.value);
+            
+            if (isNaN(valor) || valor < 0) {
+                resultadoDiv.classList.add('hidden');
+                return;
+            }
+
+            const { bonus, faixa } = calcularBonus(valor);
+            resultadoDiv.classList.remove('hidden');
+            valorBonusDisplay.innerText = `R$ ${bonus.toFixed(2).replace('.', ',')}`;
+            faixaInfo.innerText = `Identificado: ${faixa}`;
+            
+            if (bonus === 0) {
+                valorBonusDisplay.classList.add('text-slate-400');
+                valorBonusDisplay.classList.remove('text-blue-800');
+            } else {
+                valorBonusDisplay.classList.remove('text-slate-400');
+                valorBonusDisplay.classList.add('text-blue-800');
+            }
+        });
+    </script>
+</body>
+</html>
